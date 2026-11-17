@@ -1,0 +1,135 @@
+*mdtoc.txt*  Explicit Markdown tables of contents for Vim 8.2+
+
+                              MdToc                       *mdtoc*
+
+CONTENTS
+    Commands ............................................. |mdtoc-commands|
+    Options .............................................. |mdtoc-options|
+    Headings and anchors ................................. |mdtoc-headings|
+    Compatibility ........................................ |mdtoc-compatibility|
+
+==============================================================================
+COMMANDS                                                  *mdtoc-commands*
+
+Place the cursor below the document title, then run :MdToc. The TOC lists
+headings below the cursor. Save the buffer when ready.
+
+                                                          *:MdToc*
+:MdToc [GFM|GitLab|Redcarpet|Marked]
+    Insert a TOC after the cursor. The default profile is GFM (GitHub).
+    Profile names are case-sensitive and support command-line completion.
+    If no eligible headings are found, the buffer is left unchanged.
+
+                                                          *:MdTocUpdate*
+:MdTocUpdate
+    Update the first complete marked TOC, retaining its anchor profile.
+    Unchanged contents cause no edit. A changed update is one undo step.
+    Invalid, nested or incomplete marker pairs are left untouched.
+
+                                                          *:MdTocRemove*
+:MdTocRemove
+    Remove the first complete marked TOC. Headings remain in the document.
+
+These commands preserve the search and registers. Update and remove also
+preserve the view relative to the surrounding text. Commands never write the
+file. There are no default mappings, and no external runtime dependencies.
+
+==============================================================================
+OPTIONS                                                   *mdtoc-options*
+
+Set g:mdtoc_auto_update_on_save before loading the plugin. All other options
+are read when a command runs. Each option also accepts the corresponding old
+g:vmt_* name as a fallback; g:mdtoc_* takes precedence, including explicit 0.
+
+                                                *g:mdtoc_auto_update_on_save*
+g:mdtoc_auto_update_on_save      Default: 0
+    Set to 1 to update marked TOCs before saving *.md, *.mdown, *.mkd, *.mkdn,
+    *.markdown and *.mdwn files. Disabled in diff mode. Explicit updates are
+    the default; enabling this does not insert a TOC into unmarked files.
+>
+    let g:mdtoc_auto_update_on_save = 1
+<
+                                                *g:mdtoc_include_headings_before*
+g:mdtoc_include_headings_before  Default: 0
+    Set to 1 to include headings above the insertion point. Earlier headings
+    always contribute to duplicate anchor numbering, even when not listed.
+
+                                                *g:mdtoc_list_item_char*
+g:mdtoc_list_item_char           Default: '*'
+    List marker, normally '*', '-' or '+'.
+
+                                                *g:mdtoc_list_indent_text*
+g:mdtoc_list_indent_text         Default: ''
+    Text repeated once per heading level below the shallowest listed level.
+    Empty uses spaces of effective |shiftwidth()| when |'expandtab'| is set,
+    otherwise a tab.
+>
+    let g:mdtoc_list_indent_text = '  '
+<
+                                                *g:mdtoc_cycle_list_item_markers*
+g:mdtoc_cycle_list_item_markers  Default: 0
+    Set to 1 to cycle '*', '-' and '+' by heading level, overriding the fixed
+    list marker.
+
+                                                *g:mdtoc_dont_insert_fence*
+g:mdtoc_dont_insert_fence        Default: 0
+    Set to 1 to omit TOC markers. Such lists cannot subsequently be located
+    by :MdTocUpdate or :MdTocRemove; leave this at 0 for managed TOCs.
+
+                                                *g:mdtoc_fence_text*
+g:mdtoc_fence_text              Default: 'vim-markdown-toc'
+    Opening HTML comment marker name. For example, the default GFM marker is
+    <!-- vim-markdown-toc GFM -->. The legacy name avoids rewriting notes.
+
+                                                *g:mdtoc_fence_closing_text*
+g:mdtoc_fence_closing_text      Default: the effective opening marker name
+    Closing HTML comment marker name, without an anchor profile.
+
+                                                *g:mdtoc_fence_hidden_markdown_style*
+g:mdtoc_fence_hidden_markdown_style  Default: ''
+    Profile for legacy opening markers without a profile name. Set to GFM,
+    GitLab, Redcarpet or Marked to allow updates to those markers. Otherwise
+    style-less TOCs are left untouched unless the filetype supplies a profile.
+
+==============================================================================
+HEADINGS AND ANCHORS                                       *mdtoc-headings*
+
+MdToc scans top-level ATX headings (one to six hashes followed by whitespace,
+or an empty heading) and single-line Setext headings. It skips fenced and
+indented code, block quotes, frontmatter and HTML comments. An unmatched
+code fence extends to the end of the buffer. Marker examples in code are
+never treated as editable TOCs.
+
+GFM and GitLab anchors retain Unicode letters, marks and numbers independently
+of |'iskeyword'|. Duplicate anchors take earlier headings and literal numeric
+suffixes into account. GitLab also collapses runs of hyphens. Inline links
+use their labels; HTML tags and comments are removed.
+
+This is a focused heading scanner, not a complete CommonMark inline or
+container parser. Custom renderer anchors and complex multiline HTML or
+heading constructs may need a renderer-specific adapter.
+
+==============================================================================
+COMPATIBILITY                                             *mdtoc-compatibility*
+
+Old g:vmt_* option names and default vim-markdown-toc markers remain supported.
+The commands below remain aliases:
+
+    GenTocGFM          :MdToc GFM
+    GenTocGitLab       :MdToc GitLab
+    GenTocRedcarpet    :MdToc Redcarpet
+    GenTocMarked       :MdToc Marked
+    UpdateToc          :MdTocUpdate
+    RemoveToc          :MdTocRemove
+    DocToc             :MdToc (accepts the same optional profile)
+    DocTocUpdate       :MdTocUpdate
+    DocTocRemove       :MdTocRemove
+
+GenTocModeline inserts a style-less TOC for a legacy filetype such as
+GFM.markdown or GitLab.markdown. MdToc does not override filetype detection.
+
+MdToc v2 updates only on command by default. To retain updates on save, set
+g:mdtoc_auto_update_on_save to 1 before loading the plugin.
+
+==============================================================================
+vim:tw=78:ts=8:noet:ft=help:norl:

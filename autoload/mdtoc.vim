@@ -1,39 +1,7 @@
 " MdToc implementation; loaded only when a command is used.
-if !exists("g:vmt_auto_update_on_save")
-    let g:vmt_auto_update_on_save = 0
-endif
-
-if !exists("g:vmt_dont_insert_fence")
-    let g:vmt_dont_insert_fence = 0
-endif
-
-if !exists("g:vmt_fence_text")
-    let g:vmt_fence_text = 'vim-markdown-toc'
-endif
-
-if !exists("g:vmt_fence_closing_text")
-    let g:vmt_fence_closing_text = g:vmt_fence_text
-endif
-
-if !exists("g:vmt_fence_hidden_markdown_style")
-    let g:vmt_fence_hidden_markdown_style = ''
-endif
-
-if !exists("g:vmt_list_item_char")
-    let g:vmt_list_item_char = '*'
-endif
-
-if !exists("g:vmt_list_indent_text")
-    let g:vmt_list_indent_text = ''
-endif
-
-if !exists("g:vmt_cycle_list_item_markers")
-    let g:vmt_cycle_list_item_markers = 0
-endif
-
-if !exists("g:vmt_include_headings_before")
-    let g:vmt_include_headings_before = 0
-endif
+function! s:Option(name, default) abort
+    return get(g:, 'mdtoc_'.a:name, get(g:, 'vmt_'.a:name, a:default))
+endfunction
 
 let s:heading_ids = {}
 
@@ -218,7 +186,7 @@ function! s:RenderToc(markdownStyle, isModeline, after)
 
     let l:headingLines = <SID>GetHeadingLines()
     let l:levels = []
-    let l:listItemChars = [g:vmt_list_item_char]
+    let l:listItemChars = [s:Option('list_item_char', '*')]
 
     let l:previousIds = s:heading_ids
     let s:heading_ids = {}
@@ -227,7 +195,7 @@ function! s:RenderToc(markdownStyle, isModeline, after)
       for heading in l:headingLines
         let l:name = <SID>GetHeadingName(heading.source)
         let l:link = <SID>GetHeadingLink(l:name, a:markdownStyle)
-        if g:vmt_include_headings_before || heading.line > a:after
+        if s:Option('include_headings_before', 0) || heading.line > a:after
             call add(l:headings, {'name': l:name, 'link': l:link, 'level': <SID>GetHeadingLevel(heading.source)})
             call add(l:levels, <SID>GetHeadingLevel(heading.source))
         endif
@@ -242,11 +210,11 @@ function! s:RenderToc(markdownStyle, isModeline, after)
 
     let l:minLevel = min(l:levels)
 
-    if g:vmt_dont_insert_fence == 0
+    if s:Option('dont_insert_fence', 0) == 0
         call add(l:result, <SID>GetBeginFence(a:markdownStyle, a:isModeline))
     endif
 
-    if g:vmt_cycle_list_item_markers == 1
+    if s:Option('cycle_list_item_markers', 0) == 1
         let l:listItemChars = ['*', '-', '+']
     endif
 
@@ -272,7 +240,7 @@ function! s:RenderToc(markdownStyle, isModeline, after)
     " a blank line after toc to avoid effect typo of content below
     call add(l:result, '')
 
-    if g:vmt_dont_insert_fence == 0
+    if s:Option('dont_insert_fence', 0) == 0
         call add(l:result, <SID>GetEndFence())
     endif
     return l:result
@@ -286,8 +254,9 @@ function! s:GenTocInner(markdownStyle, isModeline)
 endfunction
 
 function! s:GetIndentText()
-    if !empty(g:vmt_list_indent_text)
-        return g:vmt_list_indent_text
+    let l:indent = s:Option('list_indent_text', '')
+    if !empty(l:indent)
+        return l:indent
     endif
     if &expandtab
         return repeat(" ", shiftwidth())
@@ -298,26 +267,26 @@ endfunction
 
 function! s:GetBeginFence(markdownStyle, isModeline)
     if a:isModeline != 0
-        return "<!-- " . g:vmt_fence_text . " -->"
+        return "<!-- " . s:Option('fence_text', 'vim-markdown-toc') . " -->"
     else
-        return "<!-- ". g:vmt_fence_text . " " . a:markdownStyle . " -->"
+        return "<!-- ". s:Option('fence_text', 'vim-markdown-toc') . " " . a:markdownStyle . " -->"
     endif
 endfunction
 
 function! s:GetEndFence()
-    return "<!-- " . g:vmt_fence_closing_text . " -->"
+    return "<!-- " . s:Option('fence_closing_text', s:Option('fence_text', 'vim-markdown-toc')) . " -->"
 endfunction
 
 function! s:GetBeginFencePattern(isModeline)
     if a:isModeline != 0
-        return "^\\s*<!-- " . escape(g:vmt_fence_text, '\\.^$~[]*') . " -->\\s*$"
+        return "^\\s*<!-- " . escape(s:Option('fence_text', 'vim-markdown-toc'), '\\.^$~[]*') . " -->\\s*$"
     else
-        return "^\\s*<!-- " . escape(g:vmt_fence_text, '\\.^$~[]*') . " \\([[:alpha:]]\\+\\)\\? \\?-->\\s*$"
+        return "^\\s*<!-- " . escape(s:Option('fence_text', 'vim-markdown-toc'), '\\.^$~[]*') . " \\([[:alpha:]]\\+\\)\\? \\?-->\\s*$"
     endif
 endfunction
 
 function! s:GetEndFencePattern()
-    return "^\\s*<!-- " . escape(g:vmt_fence_closing_text, '\\.^$~[]*') . " -->\\s*$"
+    return "^\\s*<!-- " . escape(s:Option('fence_closing_text', s:Option('fence_text', 'vim-markdown-toc')), '\\.^$~[]*') . " -->\\s*$"
 endfunction
 
 function! s:GetMarkdownStyleInModeline()
@@ -389,7 +358,7 @@ function! s:DeleteExistingToc(...)
             return ['', -1, -1, 0]
         endif
         if empty(l:style)
-            let l:style = g:vmt_fence_hidden_markdown_style
+            let l:style = s:Option('fence_hidden_markdown_style', '')
             let l:modeline = 1
         endif
         if index(s:supportMarkdownStyles, l:style) < 0
