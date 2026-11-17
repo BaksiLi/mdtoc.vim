@@ -3,9 +3,6 @@
 Explicit Markdown tables of contents for Vim 8.2+. Pure Vimscript; no Node,
 Python, language server or external command is needed at runtime.
 
-MdToc continues BaksiLi's fork of Zhuang Ma's
-[vim-markdown-toc](https://github.com/mzlogin/vim-markdown-toc).
-
 ## Use
 
 - `:MdToc` inserts a GitHub-style TOC after the cursor, using later headings.
@@ -86,4 +83,5 @@ portable Unicode category table; Python is a development tool only.
 
 ## License
 
-MIT. Original work copyright Zhuang Ma; subsequent work by BaksiLi.
+MIT. Based on [mzlogin/vim-markdown-toc](https://github.com/mzlogin/vim-markdown-toc).
+See [LICENSE](LICENSE).
