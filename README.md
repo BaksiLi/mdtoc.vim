@@ -1,6 +1,8 @@
-# MdToc
+# MdToc.vim
 
-Explicit Markdown tables of contents for Vim 8.2+, in pure Vimscript.
+**Explicit Markdown tables of contents for Vim, in pure Vimscript.**
+
+Requires Vim 8.2+ with no external runtime dependencies.
 
 Place the cursor below the title and run `:MdToc`:
 
@@ -16,44 +18,40 @@ Place the cursor below the title and run `:MdToc`:
 ### 你好
 ```
 
-## Installation
+## Install
 
-vim-plug: `Plug 'BaksiLi/mdtoc.vim', { 'for': 'markdown' }`
+With [vim-plug](https://github.com/junegunn/vim-plug):
 
-Vim native packages: `git clone https://github.com/BaksiLi/mdtoc.vim.git ~/.vim/pack/plugins/start/mdtoc.vim`
+```vim
+Plug 'BaksiLi/mdtoc.vim', { 'for': 'markdown' }
+```
+
+With Vim's native packages (run `:helptags ALL` once if needed):
+
+```sh
+git clone https://github.com/BaksiLi/mdtoc.vim.git ~/.vim/pack/plugins/start/mdtoc.vim
+```
 
 ## Use
 
-- `:MdToc` inserts a GitHub-style TOC after the cursor, using later headings.
-- `:MdToc GitLab` selects GitLab anchors; Redcarpet and Marked are also available.
-- `:MdTocUpdate` refreshes the first existing marked TOC.
-- `:MdTocRemove` removes that TOC.
+| Command | Action |
+| --- | --- |
+| `:MdToc [profile]` | Insert a TOC after the cursor (`GFM` default; also `GitLab`, `Redcarpet`, `Marked`) |
+| `:MdTocUpdate` | Refresh the first existing marked TOC |
+| `:MdTocRemove` | Remove that TOC |
 
-Commands change the buffer only. Save when ready. An unchanged update does
-nothing; a changed update is one undo step and preserves the view, search and
-registers. Invalid or incomplete TOC markers are left untouched.
-
-There are no default mappings or filetype overrides. Implementation code loads
-on the first TOC operation; no Node, Python or external command is needed at
-runtime. See `:help mdtoc` for the full reference. If native package help is not
-yet indexed, run `:helptags ALL` once.
+Commands edit the buffer only; save when ready. An unchanged update is a no-op,
+and a changed update is one undo step that preserves view, search and
+registers. No keys are mapped, and implementation code loads on first use. See
+`:help mdtoc` for the full reference.
 
 ## Headings and anchors
 
-The scanner handles top-level ATX headings (one to six hashes followed by
-whitespace) and single-line Setext headings. It excludes indented and fenced
-code, quoted headings, frontmatter and HTML comments. Backtick and tilde
-fences may be longer than three characters; an unmatched fence extends to EOF.
-Marker examples inside code are not treated as editable TOCs.
-
-GitHub/GitLab-style anchors retain Unicode letters, marks and numbers,
-including Chinese, Japanese and Korean, independently of `iskeyword`.
-Duplicate anchors account for headings before the insertion point and for
-literal numeric-suffix collisions. Counters never leak between buffers.
-Inline links use their labels; inline HTML tags and comments are removed.
-This is a focused heading scanner, not a complete CommonMark parser. Custom
-renderer anchors and complex multiline HTML or heading constructs may need
-a renderer-specific adapter.
+Scans top-level ATX and single-line Setext headings while skipping code blocks,
+block quotes, frontmatter and HTML comments. Anchors preserve Unicode letters,
+marks and numbers (including CJK) independently of `'iskeyword'`, and resolve
+duplicate suffixes across the whole buffer. It is a focused heading scanner
+rather than a full CommonMark parser; see `:help mdtoc-headings`.
 
 ## Options
 
@@ -69,20 +67,10 @@ a renderer-specific adapter.
 | `g:mdtoc_fence_closing_text` | opening marker name | Closing marker name |
 | `g:mdtoc_fence_hidden_markdown_style` | `''` | Profile for style-less legacy markers |
 
-For automatic updates, set `let g:mdtoc_auto_update_on_save = 1` before loading
-the plugin. Other options are read when a command runs.
-
-## Compatibility
-
-Existing `g:vmt_*` options still work; the corresponding `g:mdtoc_*` option
-takes precedence. `GenTocGFM`, `GenTocGitLab`, `GenTocRedcarpet`, `GenTocMarked`,
-`GenTocModeline`, `UpdateToc` and `RemoveToc` remain available, as do the earlier
-`DocToc`, `DocTocUpdate` and `DocTocRemove` aliases. Existing
-`<!-- vim-markdown-toc GFM -->` / `<!-- vim-markdown-toc -->` markers remain
-the default. Updating a document does not require converting its markers.
-
-Unlike the original plugin, MdToc updates only on command by default. Existing
-users who prefer updates on save can enable `g:mdtoc_auto_update_on_save`.
+Set `g:mdtoc_auto_update_on_save = 1` before loading to update on save; all
+other options are read on demand. Legacy `g:vmt_*` options, `GenToc*` /
+`DocToc*` aliases and `<!-- vim-markdown-toc -->` markers continue to work
+(`:help mdtoc-compatibility`).
 
 ## Development
 
@@ -91,12 +79,9 @@ sh tests/run.sh
 git diff --check
 ```
 
-Set `MDTOC_TEST_VIM` to choose a Vim executable; the default is `vim`. The
-behavior tests cover parsing, Unicode, duplicate anchors, marker safety,
-compatibility, settings, explicit writes, unchanged updates, view/register
-preservation and single-step undo. `python3 scripts/generate_unicode.py`
-regenerates the portable Unicode category table; use Python with Unicode 17.0
-data. Python is a development tool only.
+Set `MDTOC_TEST_VIM` to choose a Vim binary. `python3 scripts/generate_unicode.py`
+regenerates the Unicode category table during development (Python is not used
+at runtime).
 
 ## License
 
@@ -105,4 +90,7 @@ See [LICENSE](LICENSE).
 
 ## Related
 
-MdToc is one of a small family of Vim plugins for writing: [MdToc.vim](https://github.com/BaksiLi/mdtoc.vim), [WebPreview.vim](https://github.com/BaksiLi/webpreview.vim) and [TeXinsitu.vim](https://github.com/BaksiLi/texinsitu.vim). Each works on its own. They were developed together in [Onesimus Vim](https://github.com/BaksiLi/Onesimus), a Vim distribution for scientific writing, which shows them combined.
+[MdToc.vim](https://github.com/BaksiLi/mdtoc.vim) writes Markdown tables of contents,
+[WebPreview.vim](https://github.com/BaksiLi/webpreview.vim) previews Markdown and LaTeX in the browser, and
+[TeXinsitu.vim](https://github.com/BaksiLi/texinsitu.vim) renders TeX math inside Vim. Each works on its own.
+They grew out of [Onesimus Vim](https://github.com/BaksiLi/Onesimus), a Vim distribution for scientific writing.
